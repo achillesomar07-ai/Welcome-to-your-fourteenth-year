@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For Aastha ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: system-ui; overflow: hidden; }
+    .handwritten { font-family: 'Dancing Script', cursive; }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="bg-black text-white">
+
+  <!-- Landing -->
+  <div id="screen1" class="min-h-screen flex items-center justify-center text-center px-6">
+    <div>
+      <h1 class="text-6xl md:text-7xl font-bold text-pink-200">Happy 14th Birthday</h1>
+      <h2 class="text-5xl text-pink-300 handwritten mt-4">Aastha 💖</h2>
+      <button onclick="startGame()" class="mt-16 px-14 py-6 text-2xl bg-gradient-to-r from-pink-500 to-purple-600 rounded-full font-bold hover:scale-110 transition">
+        Open the Stars ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <div id="screen2" class="hidden min-h-screen relative">
+    <canvas id="canvas"></canvas>
+    <div class="absolute top-8 left-1/2 -translate-x-1/2 text-center z-10">
+      <p class="text-yellow-200 text-xl">Tap the glowing stars to form the message...</p>
+      <p id="counter" class="text-4xl font-bold text-pink-300 mt-2">0 / 12</p>
+    </div>
+  </div>
+
+  <script>
+    let canvas, ctx, stars = [], starsClicked = 0;
+    const total = 12;
+
+    function startGame() {
+      document.getElementById('screen1').classList.add('hidden');
+      document.getElementById('screen2').classList.remove('hidden');
+      initCanvas();
+    }
+
+    function initCanvas() {
+      canvas = document.getElementById('canvas');
+      ctx = canvas.getContext('2d');
+      
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      stars = [];
+      for (let i = 0; i < total; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height * 0.75 + 120,
+          r: 16,
+          clicked: false
+        });
+      }
+
+      function draw() {
+        ctx.fillStyle = 'rgba(0,0,0,0.1)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        stars.forEach(s => {
+          if (!s.clicked) {
+            ctx.shadowBlur = 35;
+            ctx.shadowColor = '#fef08c';
+            ctx.fillStyle = '#fef08c';
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+            ctx.fill();
+          }
+        });
+      }
+
+      canvas.addEventListener('click', e => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        for (let s of stars) {
+          if (!s.clicked && Math.hypot(s.x - x, s.y - y) < 40) {
+            s.clicked = true;
+            starsClicked++;
+            document.getElementById('counter').textContent = `${starsClicked} / ${total}`;
+            if (starsClicked >= total) {
+              setTimeout(() => showWin(), 700);
+            }
+            return;
+          }
+        }
+      });
+
+      function animate() { draw(); requestAnimationFrame(animate); }
+      animate();
+    }
+
+    function showWin() {
+      document.getElementById('screen2').classList.add('hidden');
+      // سيتم استكمال الجزء الثاني هنا
+      alert("🌟 The stars have formed their message...\n\nNow open the gifts below 💌");
+      // سنكمل في الجزء الثاني
+    }
+  </script>
+</body>
+</html>
+  <!-- Win Screen (أضف هذا بعد </script> في الجزء الأول) -->
+  <div id="winScreen" class="hidden fixed inset-0 bg-black/95 flex flex-col items-center justify-center z-50 px-6 text-center overflow-y-auto">
+    <div class="max-w-2xl">
+      <h1 class="text-5xl font-bold text-yellow-300 handwritten">HAPPY BIRTHDAY AASHTA ✨</h1>
+      
+      <div class="flex flex-col md:flex-row gap-10 mt-16 justify-center">
+        <!-- Gift 1 -->
+        <div onclick="openGift(1)" class="cursor-pointer group">
+          <div class="text-8xl mb-4 transition-transform group-active:scale-90">🎁</div>
+          <p class="handwritten text-2xl text-pink-300">Congratulations</p>
+        </div>
+        
+        <!-- Gift 2 -->
+        <div onclick="openGift(2)" class="cursor-pointer group">
+          <div class="text-8xl mb-4 transition-transform group-active:scale-90">🎁</div>
+          <p class="handwritten text-2xl text-sky-300">My Deepest Wish</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // أضف هذه الدوال في نهاية الـ <script> في الجزء الأول
+
+    function showWin() {
+      document.getElementById('screen2').classList.add('hidden');
+      document.getElementById('winScreen').classList.remove('hidden');
+      launchConfetti();
+    }
+
+    function typeMessage(element, text, speed = 40) {
+      element.innerHTML = '';
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i < text.length) {
+          element.innerHTML += text.charAt(i) === '\n' ? '<br>' : text.charAt(i);
+          i++;
+        } else {
+          clearInterval(interval);
+        }
+      }, speed);
+    }
+
+    function openGift(n) {
+      let title = '';
+      let message = '';
+
+      if (n === 1) {
+        title = "Congratulations, Beautiful Aastha";
+        message = "Today you turn 14. I hope this year brings you so much joy, new adventures, and unforgettable moments. You deserve all the happiness in the world.";
+      } else {
+        title = "From My Heart to Yours";
+        message = "My dearest Aastha,\n\nYou are not what the world tells you to be. You are what you choose to become. Always celebrate your own soul first. Be kind to yourself, trust your heart, and never dim your light for anyone. You are enough. You are wonderful. You are deeply loved just as you are.\n\nHappy 14th Birthday, my special girl. ✨";
+      }
+
+      const winScreen = document.getElementById('winScreen');
+      winScreen.innerHTML = `
+        <div class="max-w-lg bg-zinc-900 border border-pink-500/30 rounded-3xl p-10">
+          <h2 class="handwritten text-3xl text-pink-300 mb-8">${title}</h2>
+          <div id="typed" class="handwritten text-lg leading-relaxed text-left text-gray-200 min-h-[280px]"></div>
+          <button onclick="restart()" class="mt-10 px-8 py-3 bg-white text-black rounded-full font-medium">Back to Beginning</button>
+        </div>
+      `;
+
+      setTimeout(() => {
+        typeMessage(document.getElementById('typed'), message);
+      }, 600);
+    }
+
+    function launchConfetti() {
+      for (let i = 0; i < 200; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.style.position = 'fixed';
+          c.style.left = Math.random() * 100 + 'vw';
+          c.style.top = '-20px';
+          c.style.width = '10px';
+          c.style.height = '10px';
+          c.style.background = ['#ec4899','#a78bfa','#67e8f9'][Math.floor(Math.random()*3)];
+          c.style.opacity = Math.random() * 0.8 + 0.6;
+          document.body.appendChild(c);
+          
+          let y = -20;
+          const speed = 7 + Math.random() * 8;
+          const int = setInterval(() => {
+            y += speed;
+            c.style.top = y + 'px';
+            if (y > window.innerHeight) {
+              clearInterval(int);
+              c.remove();
+            }
+          }, 20);
+        }, i * 5);
+      }
+    }
+
+    function restart() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>
